@@ -74,6 +74,44 @@ body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#fff6e
 #btnReset{background:#f4e3d0;color:#8b6f5a;width:auto;padding:0 10px;font-size:12px}
 #toast{position:fixed;left:50%;top:14%;transform:translateX(-50%) scale(.6);opacity:0;transition:all .3s;background:rgba(255,253,248,.95);border:2px solid #ffd6e0;border-radius:99px;padding:9px 18px;font-size:13px;font-weight:800;color:#c2456a;z-index:60;pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px rgba(214,126,104,.25)}
 #toast.show{opacity:1;transform:translateX(-50%) scale(1)}
+/* ---------- 礼物兑换 ---------- */
+.gifts{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  z-index:80;background:rgba(91,70,54,.42);padding:12px}
+.gifts.show{display:flex}
+.gifts-box{background:#fffdf8;border-radius:18px;width:min(520px,96vw);
+  max-height:88dvh;overflow:auto;box-shadow:0 12px 34px rgba(91,70,54,.3);padding:14px}
+.gifts h2{font-size:17px;margin-bottom:2px}
+.gifts .sub{font-size:11px;color:#a88b74;margin-bottom:10px}
+.gifts .bal{background:#fdf1e2;border-radius:12px;padding:8px 10px;font-size:13px;
+  font-weight:700;color:#c2456a;margin-bottom:10px;display:flex;justify-content:space-between}
+.glist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gitem{background:#fff;border:2px solid #f5e6d8;border-radius:14px;padding:8px;
+  display:flex;align-items:center;gap:6px}
+.gitem.on{border-color:#ff8fab;background:#fff5f8}
+.gitem .emo{font-size:24px;line-height:1}
+.gitem .nm{flex:1;min-width:0}
+.gitem .nm b{display:block;font-size:13px;color:#5b4636}
+.gitem .nm i{font-style:normal;font-size:11px;color:#a88b74}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:26px;height:26px;border:none;border-radius:8px;background:#ffd6e0;
+  color:#c2456a;font-size:15px;font-weight:800;cursor:pointer;line-height:1}
+.qty button:disabled{opacity:.35}
+.qty span{min-width:16px;text-align:center;font-size:14px;font-weight:800;color:#5b4636}
+.gfoot{margin-top:12px;border-top:1px dashed #f0dcc8;padding-top:10px}
+.gsum{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;flex-wrap:wrap;gap:4px}
+.gsum b{color:#e85d75}
+.gwarn{color:#c0392b;font-size:12px;font-weight:700;margin-bottom:8px;display:none}
+.gbtns{display:flex;gap:8px}
+.gbtns button{flex:1;border:none;border-radius:12px;padding:11px 8px;font-size:14px;
+  font-weight:800;cursor:pointer}
+#gCancel{background:#f4e3d0;color:#8b6f5a}
+#gOk{background:#ff8fab;color:#fff}
+#gOk:disabled{opacity:.45;cursor:not-allowed}
+.gorder{display:none;margin-top:10px}
+.gorder textarea{width:100%;height:132px;border:2px solid #ffd6e0;border-radius:12px;
+  padding:9px;font-size:12.5px;font-family:inherit;color:#5b4636;background:#fffaf7;
+  resize:none;box-sizing:border-box}
+.gorder .hint{font-size:11px;color:#a88b74;margin-top:6px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -99,6 +137,31 @@ body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#fff6e
     <span>按住滑动交换 · 自动挂机可开</span>
   </div>
 </div>
+<div class="gifts" id="gifts">
+  <div class="gifts-box">
+    <h2>🎁 兑换零食</h2>
+    <div class="sub">选好点「生成订单」· 发给肖哥就能换</div>
+    <div class="bal"><span>我的面碗</span><span id="gBal">0 🍜</span></div>
+    <div class="glist" id="gList"></div>
+    <div class="gfoot">
+      <div class="gsum"><span>已选 <b id="gCnt">0</b> 件</span><span>共需 <b id="gCost">0</b> 面碗</span></div>
+      <div class="gwarn" id="gWarn">⚠️ 面碗不够，再玩几局攒一攒</div>
+      <div class="gbtns">
+        <button id="gCancel">取消</button>
+        <button id="gOk" disabled>生成订单</button>
+      </div>
+      <div class="gorder" id="gOrder">
+        <textarea id="gText" readonly></textarea>
+        <div class="gbtns" style="margin-top:8px">
+          <button id="gCopy" style="background:#7dff9b;color:#1c6b34">📋 复制订单</button>
+          <button id="gClose" style="background:#f4e3d0;color:#8b6f5a">完成</button>
+        </div>
+        <div class="hint">截图或复制这段发给肖哥即可兑换。<br>订单已尝试推送通知（若已配置）。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 <div class="cheer" id="cheer"><div class="cheer-box"><div class="cheer-cats" id="cheerCats"></div><div class="cheer-text" id="cheerText"></div><div class="cheer-reward" id="cheerReward"></div></div></div>
 <script>
@@ -711,13 +774,105 @@ if(btnBackup)btnBackup.onclick=function(){
     else{toast('✅ 已恢复 '+n+' 项');setTimeout(function(){location.reload();},900);}
   }
 };
-/* 🎁 兑换码：她发给你，你实物兑零食 */
+/* 🎁 礼物兑换：勾选商品 → 生成订单 → 复制/截图发给肖哥
+   礼品清单改下面这个数组就行，改完跑 publish.py 发布，不用重打包 APK。 */
+var GIFTS=[
+  {emo:'🥔',name:'薯片',cost:3},
+  {emo:'🥤',name:'可乐',cost:2},
+  {emo:'🍫',name:'巧克力',cost:4},
+  {emo:'🍪',name:'饼干',cost:3},
+  {emo:'🍬',name:'糖果',cost:1},
+  {emo:'🧁',name:'小蛋糕',cost:5},
+  {emo:'🍦',name:'冰淇淋',cost:4},
+  {emo:'☕',name:'奶茶',cost:5}
+];
+var gQty=[];
+function gReset(){gQty=[];for(var i=0;i<GIFTS.length;i++)gQty.push(0);}
+gReset();
+function gBalance(){return parseInt(getStore().getItem('noodle-stamps')||'0',10)||0;}
+function renderGifts(){
+  var h='';
+  for(var i=0;i<GIFTS.length;i++){
+    var g=GIFTS[i],q=gQty[i];
+    h+='<div class="gitem'+(q>0?' on':'')+'">'+
+       '<span class="emo">'+g.emo+'</span>'+
+       '<span class="nm"><b>'+g.name+'</b><i>'+g.cost+' 面碗</i></span>'+
+       '<span class="qty">'+
+         '<button data-i="'+i+'" data-d="-1"'+(q<=0?' disabled':'')+'>−</button>'+
+         '<span>'+q+'</span>'+
+         '<button data-i="'+i+'" data-d="1">+</button>'+
+       '</span></div>';
+  }
+  $('gList').innerHTML=h;
+  var cnt=0,cost=0;
+  for(var j=0;j<GIFTS.length;j++){cnt+=gQty[j];cost+=gQty[j]*GIFTS[j].cost;}
+  var bal=gBalance();
+  $('gCnt').textContent=cnt;
+  $('gCost').textContent=cost;
+  $('gBal').textContent=bal+' 🍜';
+  var over=cost>bal;
+  $('gWarn').style.display=over?'block':'none';
+  $('gOk').disabled=(cnt===0||over);
+}
+$('gList').addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||t.tagName!=='BUTTON')return;
+  var i=t.getAttribute('data-i'),d=t.getAttribute('data-d');
+  if(i===null||i===''||d===null)return;
+  i=parseInt(i,10);d=parseInt(d,10);
+  if(isNaN(i)||isNaN(d))return;
+  gQty[i]=Math.max(0,(gQty[i]||0)+d);
+  renderGifts();
+});
+function buildOrder(){
+  var lines=[],cnt=0,cost=0;
+  for(var i=0;i<GIFTS.length;i++){
+    if(!gQty[i])continue;
+    var g=GIFTS[i];
+    lines.push('- '+g.name+' ×'+gQty[i]+'（'+(g.cost*gQty[i])+' 面碗）');
+    cnt+=gQty[i];cost+=g.cost*gQty[i];
+  }
+  var d=new Date();
+  var ds=''+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
+  var code='KITTEN-'+ds+'-'+cnt+'-'+cost+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  return '🐱 小猫消消乐 · 兑换订单\n'+
+         '日期：'+ds+'\n'+
+         lines.join('\n')+'\n'+
+         '共 '+cnt+' 件 · '+cost+' 面碗\n'+
+         '兑换码：'+code;
+}
+/* 推送：走 Java 层（file:// 页面 JS 不能直接 fetch）。
+   notify 地址由 versions.json 下发，没配就是空操作，订单照常可复制/截图。 */
+function pushOrder(text){
+  try{
+    if(window.KittenNet&&KittenNet.notifyOrder){
+      KittenNet.notifyOrder(JSON.stringify({type:'kitten_order',text:text,ts:Date.now()}));
+    }
+  }catch(e){}
+}
 var btnCode=$('btnCode');
 if(btnCode)btnCode.onclick=function(){
   markActive();
-  var c=redemptionCode();
-  copyText(c);
-  prompt('把这串发给肖哥兑零食：',c);
+  gReset();renderGifts();
+  $('gOrder').style.display='none';
+  $('gifts').classList.add('show');
+};
+$('gCancel').onclick=function(){$('gifts').classList.remove('show');};
+$('gClose').onclick=function(){$('gifts').classList.remove('show');};
+$('gOk').onclick=function(){
+  var t=buildOrder();
+  $('gText').value=t;
+  $('gOrder').style.display='block';
+  pushOrder(t);
+  /* 订单区在按钮下方，不滚就看不见——生成完直接滚到底 */
+  try{
+    var box=document.querySelector('.gifts-box');
+    if(box)box.scrollTop=box.scrollHeight;
+  }catch(e){}
+};
+$('gCopy').onclick=function(){
+  copyText($('gText').value);
+  toast('📋 订单已复制');
 };
 window.gameDebug={board:function(){return board;},findMatches:findMatches,hasMoves:hasMoves,
   score:function(){return totalScore;},busy:function(){return busy;},maxcombo:function(){return maxcombo;},
