@@ -142,13 +142,15 @@ body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#fff6e
     <h2>🎁 兑换零食</h2>
     <div class="sub">选好点「生成订单」· 发给肖哥就能换</div>
     <div class="bal"><span>我的面碗</span><span id="gBal">0 🍜</span></div>
-    <div class="glist" id="gList"></div>
     <div class="gfoot">
-      <div class="gsum"><span>已选 <b id="gCnt">0</b> 件</span><span>共需 <b id="gCost">0</b> 面碗</span></div>
-      <div class="gwarn" id="gWarn">⚠️ 面碗不够，再玩几局攒一攒</div>
-      <div class="gbtns">
-        <button id="gCancel">取消</button>
-        <button id="gOk" disabled>生成订单</button>
+      <div id="gPre">
+        <div class="glist" id="gList"></div>
+        <div class="gsum"><span>已选 <b id="gCnt">0</b> 件</span><span>共需 <b id="gCost">0</b> 面碗</span></div>
+        <div class="gwarn" id="gWarn">⚠️ 面碗不够，再玩几局攒一攒</div>
+        <div class="gbtns">
+          <button id="gCancel">取消</button>
+          <button id="gOk" disabled>生成订单</button>
+        </div>
       </div>
       <div class="gorder" id="gOrder">
         <textarea id="gText" readonly></textarea>
@@ -854,6 +856,7 @@ var btnCode=$('btnCode');
 if(btnCode)btnCode.onclick=function(){
   markActive();
   gReset();renderGifts();
+  $('gPre').style.display='';
   $('gOrder').style.display='none';
   $('gifts').classList.add('show');
 };
@@ -862,13 +865,10 @@ $('gClose').onclick=function(){$('gifts').classList.remove('show');};
 $('gOk').onclick=function(){
   var t=buildOrder();
   $('gText').value=t;
+  /* 生成后收起选择区、只留订单——比滚动可靠，订单必然可见 */
+  $('gPre').style.display='none';
   $('gOrder').style.display='block';
   pushOrder(t);
-  /* 订单区在按钮下方，不滚就看不见——生成完直接滚到底 */
-  try{
-    var box=document.querySelector('.gifts-box');
-    if(box)box.scrollTop=box.scrollHeight;
-  }catch(e){}
 };
 $('gCopy').onclick=function(){
   copyText($('gText').value);
