@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f7e6c8">
+<title>小米面馆</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍜</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#fdf3dd,#f3e2c4);font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;display:flex;flex-direction:column;align-items:center;color:#5b4636;user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none}
+.wrap{width:min(520px,100vw);display:flex;flex-direction:column;gap:6px;padding:8px}
+/* HUD */
+.hud{background:linear-gradient(180deg,#fff8ea,#fbeed2);border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 3px 10px rgba(140,95,55,.14)}
+.hud .logo{font-size:22px}
+.hud .coin{font-size:13px;font-weight:800;color:#8a5a2a;flex:1}
+.hud .coin i{font-style:normal;font-size:11px;color:#a8865f;display:block;font-weight:600}
+.hud .chip{background:#fffdf6;border:1.5px solid #f0d9b5;border-radius:99px;padding:4px 10px;font-size:12px;color:#8a5a2a;font-weight:700;text-align:center}
+.hud .chip b{color:#d0654a;font-size:15px;display:block}
+/* 场景 */
+.scene{position:relative;width:100%;aspect-ratio:1/0.86;background:linear-gradient(180deg,#f6e7c8 0 30%,#caa06a 30% 100%);border-radius:16px;overflow:hidden;box-shadow:0 5px 16px rgba(140,95,55,.2),inset 0 0 0 3px #fff8ea;touch-action:none}
+.scene::before{content:'';position:absolute;left:0;right:0;top:30%;height:10px;background:rgba(255,255,255,.25)}
+.wall{position:absolute;left:0;right:0;top:0;height:30%;background:linear-gradient(180deg,#fff3dc,#f8e8c8);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.signboard{background:linear-gradient(180deg,#6b4226,#4a2c1a);color:#ffd98a;font-size:15px;font-weight:900;letter-spacing:3px;padding:5px 14px;border-radius:9px;border:2px solid #8a5a35;box-shadow:0 3px 8px rgba(90,55,30,.3)}
+.lantern{position:absolute;font-size:20px;animation:sway 3.2s ease-in-out infinite;transform-origin:top center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+.lantern.l1{left:8%;top:6%}
+.lantern.l2{right:8%;top:6%;animation-delay:1.3s}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.rug{position:absolute;font-size:30px;opacity:.5;left:40%;top:64%;transform:translateX(-50%)}
+.neon{position:absolute;left:50%;top:2%;transform:translateX(-50%);background:#2a1a3a;color:#7dff9b;font-size:11px;font-weight:800;letter-spacing:2px;padding:3px 10px;border-radius:6px;box-shadow:0 0 10px #7dff9b;display:none}
+.neon.on{display:block}
+/* 门与猫 */
+.entrance{position:absolute;left:4%;top:44%;width:26%;display:flex;flex-direction:column;align-items:center}
+.door{font-size:30px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.cat-spot{position:absolute;left:6%;top:64%;width:20%;height:20%;display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;transition:transform .2s}
+.cat-spot:active{transform:scale(1.1)}
+.cat-spot .fish{position:absolute;top:-6px;right:2px;font-size:16px;opacity:0}
+.cat-spot.can-feed .fish{opacity:1;animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+/* 座位 */
+.seat{position:absolute;width:20%;aspect-ratio:1;background:radial-gradient(circle at 40% 35%,#c98d5a,#9a6a3d);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.seat .guest{font-size:26px;line-height:1;transform:translateY(-4px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));opacity:0;transition:opacity .3s,transform .3s}
+.seat .guest.in{opacity:1;transform:translateY(-6px)}
+.seat .bubble{position:absolute;top:-14px;background:#fffdf6;border:1.5px solid #f0d9b5;border-radius:9px;padding:2px 6px;font-size:12px;white-space:nowrap;opacity:0;transform:scale(.6);transition:.25s;z-index:3}
+.seat .bubble.show{opacity:1;transform:scale(1)}
+.seat .pat{position:absolute;bottom:3px;left:8%;right:8%;height:4px;background:rgba(0,0,0,.2);border-radius:99px;overflow:hidden;opacity:0}
+.seat .pat i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7dff9b,#ffb703,#ff5f5f);border-radius:99px}
+.seat .pat.on{opacity:1}
+.seat .eating{position:absolute;font-size:16px;opacity:0;transform:translateY(-10px)}
+.seat .eating.on{opacity:1;animation:munch 1.2s ease-in-out infinite}
+@keyframes munch{50%{transform:translateY(-14px)}}
+/* 厨房 */
+.kitchen{position:absolute;right:4%;top:42%;width:30%;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chef{font-size:34px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));cursor:pointer}
+.chef .cname{position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:#fffdf6;border:1px solid #f0d9b5;border-radius:99px;font-size:9px;padding:1px 7px;color:#8a5a2a;white-space:nowrap}
+.chef .cname::after{content:'';position:absolute;left:50%;bottom:-4px;width:6px;height:6px;background:#fffdf6;border-right:1px solid #f0d9b5;border-bottom:1px solid #f0d9b5;transform:translateX(-50%) rotate(45deg)}
+.chef,.waiter{position:relative}
+.pot{width:64px;height:30px;background:linear-gradient(180deg,#8a8f98,#5a5f68);border-radius:8px 8px 14px 14px;position:relative;cursor:pointer;box-shadow:0 3px 0 #3a3f48}
+.pot .steam{position:absolute;top:-12px;width:5px;height:14px;border-radius:99px;background:rgba(255,255,255,.7);opacity:0}
+.pot.cooking .steam{opacity:.8;animation:st 1.4s ease-in infinite}
+.pot.cooking .steam.s1{left:14px}
+.pot.cooking .steam.s2{left:30px;animation-delay:.5s}
+.pot.cooking .steam.s3{left:46px;animation-delay:1s}
+@keyframes st{0%{opacity:0;transform:translateY(4px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-10px)}}
+.timer{width:70px;height:10px;background:#2a1a0e;border-radius:99px;position:relative;overflow:hidden;margin-top:2px}
+.timer .zone{position:absolute;top:0;bottom:0;background:rgba(125,255,155,.35)}
+.timer .mark{position:absolute;top:-2px;bottom:-2px;width:4px;background:#fff;border-radius:2px;left:0;box-shadow:0 0 4px #fff}
+.counter{width:78px;height:22px;background:linear-gradient(180deg,#c98d5a,#9a6a3d);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-top:4px}
+.counter .bowl{opacity:0;transform:scale(.4);transition:.2s}
+.counter .bowl.on{opacity:1;transform:scale(1)}
+/* 服务员 */
+.waiter{position:absolute;left:80%;top:70%;font-size:30px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));transition:left .5s ease,top .5s ease;cursor:pointer;z-index:5}
+.waiter .cname{position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:#fffdf6;border:1px solid #f0d9b5;border-radius:99px;font-size:9px;padding:1px 7px;color:#8a5a2a;white-space:nowrap}
+.waiter.carry .carry-bowl{opacity:1;transform:translate(-50%,-16px)}
+.waiter .carry-bowl{position:absolute;left:50%;top:-4px;transform:translate(-50%,-6px);opacity:0;transition:.2s;font-size:18px}
+/* 操作 */
+.actions{background:#fffdf6;border-radius:12px;padding:8px;display:flex;gap:8px;box-shadow:0 3px 10px rgba(140,95,55,.14)}
+.actions .main{flex:1;border:none;background:linear-gradient(180deg,#ffb703,#ff8f00);color:#fff;font-size:16px;font-weight:900;padding:12px;border-radius:12px;cursor:pointer;box-shadow:0 4px 0 #c96f00;transition:transform .1s}
+.actions .main:active{transform:translateY(3px);box-shadow:0 1px 0 #c96f00}
+.actions .main[disabled]{filter:grayscale(.6);opacity:.7;box-shadow:0 4px 0 #999}
+.subs{display:flex;gap:6px;margin-top:6px}
+.subs button{flex:1;border:none;background:#fbeed2;color:#8a5a2a;font-size:13px;font-weight:700;padding:9px;border-radius:10px;cursor:pointer;box-shadow:0 2px 0 #e8d3ae}
+.subs button:active{transform:translateY(2px);box-shadow:none}
+.hint{font-size:11px;color:#a8865f;text-align:center;padding:2px 0 8px}
+/* 弹窗 */
+.overlay{position:fixed;inset:0;background:rgba(74,44,26,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.show{display:flex}
+.panel{background:#fff8ea;border-radius:18px;padding:16px;width:100%;max-width:360px;max-height:80vh;overflow-y:auto;box-shadow:0 10px 30px rgba(74,44,26,.4)}
+.panel h2{font-size:17px;color:#8a5a2a;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.panel h2 button{border:none;background:#fbeed2;color:#8a5a2a;width:28px;height:28px;border-radius:50%;font-size:16px;cursor:pointer}
+.row{display:flex;align-items:center;gap:10px;background:#fffdf6;border:1.5px solid #f0d9b5;border-radius:12px;padding:10px;margin-bottom:8px}
+.row .ic{font-size:26px;width:34px;text-align:center}
+.row .txt{flex:1;font-size:13px;color:#6b4f3a}
+.row .txt b{color:#8a5a2a}
+.row button{border:none;background:linear-gradient(180deg,#ffb703,#ff8f00);color:#fff;font-size:12px;font-weight:800;padding:7px 12px;border-radius:9px;cursor:pointer}
+.row button.own{background:#9a6a3d;color:#fff;opacity:.8}
+.row button[disabled]{filter:grayscale(.5);opacity:.6}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu-grid .dish{background:#fffdf6;border:1.5px solid #f0d9b5;border-radius:12px;padding:10px;text-align:center;font-size:12px;color:#6b4f3a}
+.menu-grid .dish i{font-style:normal;font-size:26px;display:block}
+.menu-grid .dish.locked{opacity:.5;filter:grayscale(.4)}
+.menu-grid .dish .lock{font-size:10px;color:#c0855a}
+.name-in{width:100%;border:1.5px solid #f0d9b5;border-radius:10px;padding:9px;font-size:14px;background:#fffdf6;margin-top:4px}
+/* 飘字/提示 */
+#toast{position:fixed;left:50%;top:12%;transform:translateX(-50%) scale(.7);opacity:0;transition:all .3s;background:rgba(255,253,248,.96);border:2px solid #ffd6e0;border-radius:99px;padding:9px 18px;font-size:14px;font-weight:800;color:#c2456a;z-index:60;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) scale(1)}
+.fx{position:absolute;font-size:22px;pointer-events:none;z-index:8;animation:fxup 1s ease-out forwards}
+@keyframes fxup{to{transform:translateY(-40px);opacity:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud">
+    <div class="logo">🍜</div>
+    <div class="coin">金币 <b id="coins">0</b><i id="rev">营收 0</i></div>
+    <div class="chip">面碗<b id="bowls">0</b></div>
+    <div class="chip">嘟嘟<b id="dudus">0</b></div>
+  </div>
+
+  <div class="scene" id="scene">
+    <div class="wall">
+      <div class="signboard" id="sign">小米面馆</div>
+      <div class="neon" id="neon">OPEN · 热面</div>
+      <div class="lantern l1">🏮</div>
+      <div class="lantern l2">🏮</div>
+      <div id="decorWall"></div>
+    </div>
+    <div class="rug" id="rug">🧺</div>
+    <div class="entrance"><div class="door">🚪</div></div>
+    <div class="cat-spot" id="catSpot"><span id="catEmoji">🐈</span><span class="fish">🐟</span></div>
+
+    <div class="seat" id="seat0" data-coord="30,62"><div class="bubble"></div><div class="guest"></div><div class="eating">😋</div><div class="pat"><i></i></div></div>
+    <div class="seat" id="seat1" data-coord="48,70"><div class="bubble"></div><div class="guest"></div><div class="eating">😋</div><div class="pat"><i></i></div></div>
+    <div class="seat" id="seat2" data-coord="34,80" style="display:none"><div class="bubble"></div><div class="guest"></div><div class="eating">😋</div><div class="pat"><i></i></div></div>
+    <div class="seat" id="seat3" data-coord="55,84" style="display:none"><div class="bubble"></div><div class="guest"></div><div class="eating">😋</div><div class="pat"><i></i></div></div>
+    <div class="seat" id="seat4" data-coord="66,74" style="display:none"><div class="bubble"></div><div class="guest"></div><div class="eating">😋</div><div class="pat"><i></i></div></div>
+
+    <div class="kitchen">
+      <div class="chef" id="chefEl">🐱<span class="cname" id="chefName">猫师傅</span></div>
+      <div class="pot" id="pot"><i class="steam s1"></i><i class="steam s2"></i><i class="steam s3"></i></div>
+      <div class="timer"><div class="zone" id="zone"></div><div class="mark" id="mark"></div></div>
+      <div class="counter"><span class="bowl" id="counterBowl">🍜</span></div>
+    </div>
+    <div class="waiter" id="waiterEl">🐾<span class="cname" id="waiterName">小白</span><span class="carry-bowl" id="carryBowl">🍜</span></div>
+  </div>
+
+  <div class="actions">
+    <button class="main" id="mainBtn">下锅！</button>
+    <div class="subs">
+      <button id="btnDecor">🎨 装修</button>
+      <button id="btnGame">🎮 游戏机</button>
+      <button id="btnMenu">📜 菜单</button>
+    </div>
+  </div>
+  <div class="hint" id="hint">顾客会自己点单 · 点下锅煮面，在黄金区出锅最赚</div>
+</div>
+
+<!-- 装修面板 -->
+<div class="overlay" id="ovDecor"><div class="panel">
+  <h2>🎨 装修扩建 <button data-close="ovDecor">✕</button></h2>
+  <div style="font-size:12px;color:#a8865f;margin-bottom:8px">装饰（金币）</div>
+  <div id="decorList"></div>
+  <div style="font-size:12px;color:#a8865f;margin:10px 0 8px">扩建座位</div>
+  <div class="row"><div class="ic">🪑</div><div class="txt"><b>加一张桌子</b><br><span id="seatInfo">当前 2 / 5 桌</span></div><button id="btnSeat">¥ <span id="seatCost">150</span></button></div>
+  <div style="font-size:12px;color:#a8865f;margin:10px 0 8px">兑换（面碗 🍜 / 大嘟嘟 💖）</div>
+  <div id="exchangeList"></div>
+</div></div>
+
+<!-- 游戏机 -->
+<div class="overlay" id="ovGame"><div class="panel">
+  <h2>🎮 游戏机 <button data-close="ovGame">✕</button></h2>
+  <p style="font-size:12px;color:#a8865f;margin-bottom:10px">玩小游戏攒「面碗」回来换装饰！</p>
+  <div class="menu-grid">
+    <button class="dish" style="border:none" id="g1"><i>🐱</i>小猫消消乐<br><span style="font-size:10px;color:#a8865f">返回得面碗</span></button>
+    <button class="dish" style="border:none" id="g2"><i>🐍</i>贪吃蛇<br><span style="font-size:10px;color:#a8865f">返回得面碗</span></button>
+  </div>
+</div></div>
+
+<!-- 菜单 -->
+<div class="overlay" id="ovMenu"><div class="panel">
+  <h2>📜 菜单 <button data-close="ovMenu">✕</button></h2>
+  <div class="menu-grid" id="dishList"></div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+function getStore(){
+  if(window.KittenSave)return{getItem:function(k){try{return KittenSave.get(k);}catch(e){return null;}},
+    setItem:function(k,v){try{KittenSave.set(k,String(v));}catch(e){}},
+    removeItem:function(k){try{KittenSave.remove(k);}catch(e){}}};
+  try{return localStorage;}
+  catch(e){var m={};return{getItem:function(k){return m[k]||null;},setItem:function(k,v){m[k]=v;},removeItem:function(k){delete m[k];}}};
+}
+var KEY='noodle-shop-v1';
+var $=function(id){return document.getElementById(id);};
+var coinsEl=$('coins'),revEl=$('rev'),bowlsEl=$('bowls'),dudusEl=$('dudus');
+var potEl=$('pot'),markEl=$('mark'),zoneEl=$('zone'),counterBowl=$('counterBowl'),mainBtn=$('mainBtn');
+var catSpot=$('catSpot'),catEmoji=$('catEmoji'),waiterEl=$('waiterEl'),carryBowl=$('carryBowl');
+var chefNameEl=$('chefName'),waiterNameEl=$('waiterName'),hint=$('hint');
+
+var DISHES=[
+ {id:'millet',name:'小米面',emoji:'🍜',price:20,time:2200,zone:[45,75],unlock:0},
+ {id:'fishball',name:'鱼丸面',emoji:'🍲',price:35,time:2600,zone:[45,70],unlock:200},
+ {id:'fish',name:'小鱼面',emoji:'🐟',price:50,time:3000,zone:[42,68],unlock:500},
+ {id:'veg',name:'青菜面',emoji:'🥬',price:65,time:3400,zone:[42,66],unlock:900},
+ {id:'seafood',name:'海鲜面',emoji:'🦐',price:90,time:3800,zone:[40,64],unlock:1500},
+ {id:'rainbow',name:'彩虹面',emoji:'🌈',price:120,time:4200,zone:[40,62],unlock:2500}
+];
+var DECOR=[
+ {id:'paint',name:'猫咪挂画',emoji:'🖼️',cost:80,spot:'wall'},
+ {id:'plant',name:'小盆栽',emoji:'🪴',cost:120,spot:'wall'},
+ {id:'clock',name:'暖墙钟',emoji:'🕰️',cost:150,spot:'wall'},
+ {id:'rug',name:'编织地垫',emoji:'🧺',cost:200,spot:'rug'},
+ {id:'neon',name:'霓虹招牌',emoji:'💡',cost:300,spot:'neon'}
+];
+var EXCHANGE=[
+ {id:'x_plant',name:'小盆栽',need:{bowls:3},emoji:'🪴',decor:'plant'},
+ {id:'x_neon',name:'霓虹招牌',need:{dudus:50},emoji:'💡',decor:'neon'},
+ {id:'x_clock',name:'暖墙钟',need:{dudus:100},emoji:'🕰️',decor:'clock'}
+];
+var GUESTS=['🐰','🐹','🐶','🐱','🦊','🐨','🐻','🐮'];
+var PATIENCE=25000;
+
+/* ---------- 状态 ---------- */
+var state={coins:0,rev:0,bowls:0,dudus:0,seats:2,decor:{},chef:'猫师傅',waiter:'小白'};
+var seats=[],orders={},cook={state:'idle',dish:null,t:0,raf:null,quality:null,doneOrder:null};
+var customers=[]; // {id,seat,order,dish,state,patience}
+var nextId=1,spawnT=null,catActive=false,catT=null;
+
+function save(){try{getStore().setItem(KEY,JSON.stringify({coins:state.coins,rev:state.rev,bowls:state.bowls,dudus:state.dudus,seats:state.seats,decor:state.decor,chef:state.chef,waiter:state.waiter}));}catch(e){}}
+function load(){
+  try{var d=JSON.parse(getStore().getItem(KEY)||'null');if(d){Object.assign(state,d);}}catch(e){}
+  try{var bw=parseInt(getStore().getItem('noodle-stamps')||'0',10)||0;if(bw>state.bowls)state.bowls=bw;}catch(e){}
+  try{var dd=parseInt(getStore().getItem('noodle-dudus')||'0',10)||0;if(dd>state.dudus)state.dudus=dd;}catch(e){}
+}
+function unlocked(){return state.rev;}
+function isUnlocked(d){return state.rev>=d.unlock;}
+function unlockedDishes(){return DISHES.filter(isUnlocked);}
+function dishById(id){return DISHES.find(function(d){return d.id===id;});}
+
+/* ---------- 声音 ---------- */
+var actx=null;
+function beep(f,d,v,dl,type){if(true){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();var t=actx.currentTime+(dl||0);var o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d);}catch(e){}}}
+function purr(){for(var i=0;i<5;i++)beep(160+i*10,.18,.06,i*.12,'sawtooth');}
+
+/* ---------- HUD ---------- */
+function renderHUD(){
+  coinsEl.textContent=state.coins;revEl.textContent='营收 '+state.rev;
+  bowlsEl.textContent=state.bowls;dudusEl.textContent=state.dudus;
+}
+function bumpCurrency(){
+  try{var bw=Math.max(parseInt(getStore().getItem('noodle-stamps')||'0',10)||0,state.bowls);getStore().setItem('noodle-stamps',String(bw));}catch(e){}
+  try{var dd=Math.max(parseInt(getStore().getItem('noodle-dudus')||'0',10)||0,state.dudus);getStore().setItem('noodle-dudus',String(dd));}catch(e){}
+}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){e.classList.remove('show');},1500);}
+function fx(text,left,top){var e=document.createElement('i');e.className='fx';e.textContent=text;e.style.left=left+'%';e.style.top=top+'%';$('scene').appendChild(e);setTimeout(function(){e.remove();},1000);}
+
+/* ---------- 座位 ---------- */
+function buildSeats(){
+  var s0=$('seat0'),s1=$('seat1'),s2=$('seat2'),s3=$('seat3'),s4=$('seat4');
+  [s0,s1,s2,s3,s4].forEach(function(el,i){
+    el.style.display='none';
+    var cc=el.getAttribute('data-coord').split(',');
+    el.style.left=cc[0]+'%';el.style.top=cc[1]+'%';
+    el.querySelector('.pat').style.display='none';
+  });
+  for(var i=0;i<state.seats;i++)$('seat'+i).style.display='flex';
+  seats=[$('seat0'),$('seat1'),$('seat2'),$('seat3'),$('seat4')];
+  // 清理超出座位的顾客
+  customers=customers.filter(function(c){return c.seat<state.seats;});
+}
+function freeSeat(){for(var i=0;i<state.seats;i++){var occ=customers.some(function(c){return c.seat===i&&c.state!=='leave';});if(!occ)return i;}return -1;}
+
+/* ---------- 顾客 ---------- */
+function spawnGuest(){
+  var seat=freeSeat();if(seat<0){return;}
+  var g=GUESTS[(Math.random()*GUESTS.length)|0];
+  var dish=pick(unlockedDishes());
+  var id=nextId++;
+  var c={id:id,seat:seat,dish:dish,state:'waiting',patience:PATIENCE,deadline:Date.now()+PATIENCE};
+  customers.push(c);
+  var el=seats[seat];
+  el.querySelector('.guest').textContent=g;el.querySelector('.guest').classList.add('in');
+  var bub=el.querySelector('.bubble');bub.textContent=dish.emoji+' '+dish.name;bub.classList.add('show');
+  el.querySelector('.pat').classList.add('on');el.querySelector('.pat i').style.width='100%';
+  beep(440,.08,.07);
+}
+function pick(a){return a[(Math.random()*a.length)|0];}
+
+/* ---------- 煮面 ---------- */
+function startCook(){
+  if(cook.state!=='idle')return;
+  var target=null;
+  for(var i=0;i<customers.length;i++){if(customers[i].state==='waiting'){target=customers[i];break;}}
+  if(!target){hint.textContent='先等顾客点单，再下锅煮面~';return;}
+  cook.state='cooking';cook.dish=target.dish;cook.t=0;cook.doneOrder=target;
+  target.state='cooking';
+  zoneEl.style.left=target.dish.zone[0]+'%';zoneEl.style.width=(target.dish.zone[1]-target.dish.zone[0])+'%';
+  potEl.classList.add('cooking');
+  mainBtn.textContent='出锅！';mainBtn.disabled=false;
+  hint.textContent='盯住黄金区，点出锅！';
+  cook._last=Date.now();
+  cook.raf=requestAnimationFrame(cookTick);
+}
+function cookTick(){
+  if(cook.state!=='cooking')return;
+  var now=Date.now();cook.t=now-cook._last;
+  var pct=50+50*Math.sin(cook.t*0.004);
+  markEl.style.left='calc('+pct+'% - 2px)';
+  cook.pct=pct;
+  cook.raf=requestAnimationFrame(cookTick);
+}
+function serve(){
+  if(cook.state==='idle'){startCook();return;}
+  if(cook.state==='cooking'){
+    cancelAnimationFrame(cook.raf);
+    var pct=cook.pct||50,z=cook.dish.zone;
+    var q='so-so';
+    if(pct>=z[0]&&pct<=z[1])q='perfect';
+    else if(pct>=z[0]-18&&pct<=z[1]+18)q='good';
+    cook.state='done';cook.quality=q;cook.dishDone=cook.dish;
+    potEl.classList.remove('cooking');
+    counterBowl.classList.add('on');
+    mainBtn.textContent='送餐！';mainBtn.disabled=false;
+    hint.textContent='点送餐，让服务员端给顾客';
+    return;
+  }
+  if(cook.state==='done'){deliver();}
+}
+mainBtn.onclick=serve;
+
+function deliver(){
+  if(cook.state!=='done')return;
+  var ord=cook.doneOrder;
+  var c=customers.find(function(x){return x.id===ord.id;});
+  if(!c){cook.state='idle';counterBowl.classList.remove('on');mainBtn.textContent='下锅！';return;}
+  // 服务员走过去
+  var el=seats[c.seat],cc=el.getAttribute('data-coord').split(',');
+  waiterEl.style.left=cc[0]+'%';waiterEl.style.top=(cc[1]-2)+'%';
+  waiterEl.classList.add('carry');
+  c.state='eating';c.deadline=Date.now()+3000;
+  seats[c.seat].querySelector('.eating').classList.add('on');
+  cook.state='idle';counterBowl.classList.remove('on');
+  setTimeout(function(){finishMeal(c);},2600);
+}
+function finishMeal(c){
+  var el=seats[c.seat];
+  el.querySelector('.eating').classList.remove('on');
+  el.querySelector('.guest').classList.remove('in');
+  el.querySelector('.bubble').classList.remove('show');
+  el.querySelector('.pat').classList.remove('on');
+  var dish=dishById(c.dish.id)||c.dish;
+  var base=dish.price,mult=cook.quality==='perfect'?1.3:cook.quality==='good'?1:0.6;
+  var gain=Math.round(base*mult);
+  state.coins+=gain;state.rev+=gain;
+  bumpCurrency();
+  var cc=el.getAttribute('data-coord').split(',');
+  if(cook.quality==='perfect'){fx('💖 好评 +'+gain,cc[0],cc[1]);beep(659,.15,.12,0);beep(880,.15,.1,.1);}
+  else if(cook.quality==='so-so')fx('😅 +'+gain,cc[0],cc[1]);
+  else fx('😊 +'+gain,cc[0],cc[1]);
+  // 检查新菜解锁
+  DISHES.forEach(function(d){if(d.unlock>0&&state.rev>=d.unlock&&!d._told){d._told=true;toast('📜 解锁新菜：'+d.name+'！');}});
+  c.state='leave';
+  setTimeout(function(){customers=customers.filter(function(x){return x.id!==c.id;});waiterEl.style.left='80%';waiterEl.style.top='70%';waiterEl.classList.remove('carry');hint.textContent='顾客会自己点单 · 点下锅煮面';},400);
+  renderHUD();save();
+}
+
+/* ---------- 耐心衰减 ---------- */
+setInterval(function(){
+  for(var i=0;i<customers.length;i++){
+    var c=customers[i];if(c.state!=='waiting')continue;
+    var left=c.patience-(Date.now()-c.deadline);
+    if(left<=0){
+      // 治愈系：不惩罚，顾客自己离开
+      var el=seats[c.seat];el.querySelector('.guest').classList.remove('in');el.querySelector('.bubble').classList.remove('show');el.querySelector('.pat').classList.remove('on');
+      fx('👋',el.getAttribute('data-coord').split(',')[0],el.getAttribute('data-coord').split(',')[1]);
+      customers=customers.filter(function(x){return x.id!==c.id;});
+      continue;
+    }
+    seats[c.seat].querySelector('.pat i').style.width=(left/c.patience*100)+'%';
+  }
+},300);
+
+/* ---------- 顾客生成节奏 ---------- */
+function scheduleSpawn(){
+  clearTimeout(spawnT);
+  spawnT=setTimeout(function(){
+    if(freeSeat()>=0&&Math.random()<0.85)spawnGuest();
+    scheduleSpawn();
+  },2500+Math.random()*2500);
+}
+
+/* ---------- 猫咪随机事件 ---------- */
+function scheduleCat(){
+  clearTimeout(catT);
+  catT=setTimeout(function(){
+    if(!catActive&&Math.random()<0.5){triggerCat();}
+    scheduleCat();
+  },18000+Math.random()*15000);
+}
+function triggerCat(){
+  catActive=true;
+  catEmoji.textContent=pick(['🐈','🐱','🐈‍⬛']);
+  catSpot.classList.add('can-feed');
+  catSpot.dataset.reward=Math.random()<0.5?'dudu':'coin';
+  hint.textContent='有只小猫来逛逛，点它喂小鱼干！';
+  clearTimeout(cat._out);
+  cat._out=setTimeout(function(){leaveCat();},9000);
+}
+function leaveCat(){
+  catActive=false;catSpot.classList.remove('can-feed');catEmoji.textContent='🐈';
+  hint.textContent='顾客会自己点单 · 点下锅煮面';
+}
+catSpot.onclick=function(){
+  if(!catActive)return;
+  var rew=catSpot.dataset.reward;
+  if(rew==='dudu'){state.dudus+=5;fx('💖 喵~',catSpot.offsetLeft/sceneW()*100,60);}
+  else{state.coins+=15;state.rev+=15;fx('🐟 +15',catSpot.offsetLeft/sceneW()*100,60);}
+  bumpCurrency();purr();
+  catSpot.classList.remove('can-feed');
+  var e=document.createElement('i');e.className='fx';e.textContent='💗';e.style.left='12%';e.style.top='58%';$('scene').appendChild(e);setTimeout(function(){e.remove();},1000);
+  leaveCat();renderHUD();save();
+};
+function sceneW(){return $('scene').getBoundingClientRect().width;}
+
+/* ---------- 装修 / 扩建 / 兑换 / 改名 ---------- */
+function openDecor(){$('ovDecor').classList.add('show');renderDecor();}
+function renderDecor(){
+  var dl=$('decorList');dl.innerHTML='';
+  DECOR.forEach(function(dc){
+    var owned=state.decor[dc.id];
+    var r=document.createElement('div');r.className='row';
+    r.innerHTML='<div class="ic">'+dc.emoji+'</div><div class="txt"><b>'+dc.name+'</b><br>装饰店面 · ¥'+dc.cost+'</div>';
+    var b=document.createElement('button');
+    if(owned){b.textContent='已装饰';b.className='own';b.disabled=true;}
+    else{b.textContent='¥'+dc.cost;b.onclick=function(){if(state.coins>=dc.cost){state.coins-=dc.cost;state.decor[dc.id]=true;applyDecor();renderDecor();renderHUD();save();toast(dc.emoji+' 装好啦！');}else toast('金币不够~');};}
+    r.appendChild(b);dl.appendChild(r);
+  });
+  // 座位
+  $('seatCost').textContent=seatCost();
+  $('seatInfo').textContent='当前 '+state.seats+' / 5 桌';
+  var sb=$('btnSeat');sb.disabled=(state.seats>=5||state.coins<seatCost());
+  // 兑换
+  var el=$('exchangeList');el.innerHTML='';
+  EXCHANGE.forEach(function(x){
+    var needTxt=x.need.bowls?('🍜×'+x.need.bowls):('💖×'+x.need.dudus);
+    var have=(x.need.bowls?state.bowls:state.dudus)>= (x.need.bowls?x.need.bowls:x.need.dudus);
+    var r=document.createElement('div');r.className='row';
+    r.innerHTML='<div class="ic">'+x.emoji+'</div><div class="txt"><b>'+x.name+'</b><br>需要 '+needTxt+(have?' ✓':'')+'</div>';
+    var b=document.createElement('button');b.textContent=state.decor[x.decor]?'已装饰':(have?'兑换':'不足');
+    b.disabled=!have||!!state.decor[x.decor];
+    b.onclick=function(){
+      if(x.need.bowls){state.bowls-=x.need.bowls;}else{state.dudus-=x.need.dudus;}
+      state.decor[x.decor]=true;bumpCurrency();applyDecor();renderDecor();renderHUD();save();toast('🎁 换到'+x.name+'！');
+    };
+    r.appendChild(b);el.appendChild(r);
+  });
+  // 改名区
+  var rn=document.createElement('div');rn.style.marginTop='10px';rn.style.fontsize='12px';rn.style.color='#a8865f';
+  rn.innerHTML='🐱 厨师 <b style="color:#8a5a2a">'+state.chef+'</b> · 🐾 服务员 <b style="color:#8a5a2a">'+state.waiter+'</b><br><span style="font-size:11px">点场景里的厨师/服务员即可改名</span>';
+  el.parentNode.appendChild(rn);
+}
+function seatCost(){return [150,400,900,1600][state.seats-2]||9999;}
+$('btnSeat').onclick=function(){
+  var c=seatCost();if(state.coins<c)return;
+  state.coins-=c;state.seats++;buildSeats();renderDecor();renderHUD();save();toast('🪑 加了一张桌子！');
+};
+function applyDecor(){
+  var dw=$('decorWall');dw.innerHTML='';
+  if(state.decor.paint)dw.innerHTML+='<span style="position:absolute;left:20%;top:24%;font-size:22px">🖼️</span>';
+  if(state.decor.plant)dw.innerHTML+='<span style="position:absolute;left:70%;top:22%;font-size:20px">🪴</span>';
+  if(state.decor.clock)dw.innerHTML+='<span style="position:absolute;left:48%;top:2%;font-size:18px">🕰️</span>';
+  if(state.decor.rug)$('rug').textContent='🧺';else $('rug').textContent='🧺';
+  $('rug').style.display=state.decor.rug?'block':'none';
+  if(state.decor.neon)$('neon').classList.add('on');else $('neon').classList.remove('on');
+}
+
+function openMenu(){
+  var dl=$('dishList');dl.innerHTML='';
+  DISHES.forEach(function(d){
+    var ok=isUnlocked(d);
+    var r=document.createElement('div');r.className='dish'+(ok?'':' locked');
+    r.innerHTML='<i>'+d.emoji+'</i>'+d.name+'<br><b>¥'+d.price+'</b>'+(ok?'':'<div class="lock">🔒 营收 '+d.unlock+' 解锁</div>');
+    dl.appendChild(r);
+  });
+  $('ovMenu').classList.add('show');
+}
+function openGame(){$('ovGame').classList.add('show');}
+$('g1').onclick=function(){location.href='game.html';};
+$('g2').onclick=function(){location.href='snake.html';};
+
+/* ---------- 改名 ---------- */
+function renameWho(who){
+  var cur=(who==='chef'?state.chef:state.waiter);
+  var name=prompt(who==='chef'?'给厨师起个名字：':'给服务员起个名字：',cur);
+  if(name&&name.trim()){
+    if(who==='chef'){state.chef=name.trim();chefNameEl.textContent=state.chef;}
+    else{state.waiter=name.trim();waiterNameEl.textContent=state.waiter;}
+    save();
+  }
+}
+$('chefEl').onclick=function(){renameWho('chef');};
+$('waiterEl').onclick=function(){if(cook.state!=='done')renameWho('waiter');};
+
+/* ---------- 面板开关 ---------- */
+$('btnDecor').onclick=openDecor;
+$('btnGame').onclick=openGame;
+$('btnMenu').onclick=openMenu;
+document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){$(b.getAttribute('data-close')).classList.remove('show');};});
+document.querySelectorAll('.overlay').forEach(function(o){o.addEventListener('pointerdown',function(e){if(e.target===o)o.classList.remove('show');});});
+
+/* ---------- 启动 ---------- */
+load();
+chefNameEl.textContent=state.chef;waiterNameEl.textContent=state.waiter;
+DISHES.forEach(function(d){if(state.rev>=d.unlock)d._told=true;}); // 已解锁的不再提示
+buildSeats();applyDecor();renderHUD();
+scheduleSpawn();scheduleCat();
+console.log('noodle-shop P1 loaded, seats=',state.seats,'coins=',state.coins);
+})();
+</script>
+</body>
+</html>
