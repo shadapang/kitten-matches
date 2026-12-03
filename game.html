@@ -730,6 +730,14 @@ load();
 updateUI();
 newBoard();updateUI();
 reportLedger(true);   // 启动先报一次当前进度（endpoint 未配置时是空操作）
+/* 棋盘高度兜底：CSS 的 aspect-ratio 要 Chrome 88+，旧 WebView（如 83）会忽略它，
+   棋盘高度塌成 0 → 底纹和棋子全看不见。按宽度显式设高度，新旧都成立。 */
+function fitBoard(){
+  var b=document.getElementById('board');if(!b)return;
+  var w=b.clientWidth;if(w)b.style.height=w+'px';
+}
+fitBoard();
+window.addEventListener('resize',function(){fitBoard();});
 /* 版本角标：值由壳注入（KittenVer.current），写死会发几版后就一直是错的。
    桌面浏览器没有这个接口 → 整个角标隐藏，不占地方。 */
 try{
