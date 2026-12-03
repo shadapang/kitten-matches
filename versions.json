@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "ledger": "",
+  "files": {
+    "game.html": {
+      "url": "game.html",
+      "sha256": "3eb78d8e1ba7cea9839c7c15a41433b28a88caf391d28894b33852ed6cea175b"
+    },
+    "rice-shop.html": {
+      "url": "rice-shop.html",
+      "sha256": "4ae74dedcb4007f98e04af3e9d912ed46b3cd65cef7e5b7cef6798efe7555303"
+    },
+    "snake.html": {
+      "url": "snake.html",
+      "sha256": "a816e020de1c745b173a0bc4d8f4ac1976231f3cd8c322621ad23edcbdc10835"
+    }
+  }
+}
