@@ -14,5 +14,11 @@
       "url": "snake.html",
       "sha256": "a816e020de1c745b173a0bc4d8f4ac1976231f3cd8c322621ad23edcbdc10835"
     }
+  },
+  "apk": {
+    "v": 3,
+    "name": "2.1",
+    "url": "kitten.apk",
+    "sha256": "1663b0abe2b2bb713a91018dec56216228c436db76ef9454dd57e58859b3afaf"
   }
 }
