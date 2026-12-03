@@ -1,10 +1,10 @@
 {
-  "v": 1,
+  "v": 2,
   "ledger": "",
   "files": {
     "game.html": {
       "url": "game.html",
-      "sha256": "3eb78d8e1ba7cea9839c7c15a41433b28a88caf391d28894b33852ed6cea175b"
+      "sha256": "358a78fb956da8adda6708c5adf49a9a1b8ace576a575fc7f64d49d1b110484e"
     },
     "rice-shop.html": {
       "url": "rice-shop.html",
