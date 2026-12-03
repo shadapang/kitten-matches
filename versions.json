@@ -1,6 +1,6 @@
 {
   "v": 5,
-  "ledger": "",
+  "ledger": "https://shadapang.github.io/kitten-ledger/",
   "files": {
     "game.html": {
       "url": "game.html",
