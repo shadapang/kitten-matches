@@ -134,6 +134,7 @@ body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#fff6e
     <button id="btnReset">↺ 重置</button>
     <button id="btnBackup" title="备份 / 恢复存档">💾</button>
     <button id="btnCode" title="生成兑换码">🎁</button>
+    <button id="btnStats" title="复制成绩（随时可用）">📋</button>
     <span>按住滑动交换 · 自动挂机可开</span>
   </div>
 </div>
@@ -826,7 +827,24 @@ $('gList').addEventListener('click',function(e){
   gQty[i]=Math.max(0,(gQty[i]||0)+d);
   renderGifts();
 });
-function buildOrder(){
+/* 成绩块：随时可复制，不依赖兑换。
+   九个键固定、固定顺序；date 显式给 YYYY-MM-DD（本地时区），ts 也留着，以 date 为准。
+   stamps 语义 = 当前可兑换面碗余额（不是累计获得）。 */
+function statsText(){
+  var d=new Date();
+  var date=''+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+  return 'date='+date+
+    '\nscore='+totalScore+
+    '\nbest='+best+
+    '\nmaxcombo='+maxcombo+
+    '\ncleared='+totalCleared+
+    '\ndudus='+(parseInt(getStore().getItem('noodle-dudus')||'0',10)||0)+
+    '\nstamps='+gBalance()+
+    '\nts='+Date.now()+
+    '\nkind=kitten-match3';
+}
+/* 订单块：只在兑换时追加，和成绩块用空行隔开 */
+function orderBlock(){
   var lines=[],cnt=0,cost=0;
   for(var i=0;i<GIFTS.length;i++){
     if(!gQty[i])continue;
@@ -835,14 +853,16 @@ function buildOrder(){
     cnt+=gQty[i];cost+=g.cost*gQty[i];
   }
   var d=new Date();
-  var ds=''+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
-  var code='KITTEN-'+ds+'-'+cnt+'-'+cost+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  var dash=''+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());   // 人读
+  var num=''+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());           // 兑换码用，无横杠避免解析歧义
+  var code='KITTEN-'+num+'-'+cnt+'-'+cost+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
   return '🐱 小猫消消乐 · 兑换订单\n'+
-         '日期：'+ds+'\n'+
+         '日期：'+dash+'\n'+
          lines.join('\n')+'\n'+
          '共 '+cnt+' 件 · '+cost+' 面碗\n'+
          '兑换码：'+code;
 }
+function buildOrder(){ return statsText()+'\n\n'+orderBlock(); }
 /* 推送：走 Java 层（file:// 页面 JS 不能直接 fetch）。
    notify 地址由 versions.json 下发，没配就是空操作，订单照常可复制/截图。 */
 function pushOrder(text){
@@ -873,6 +893,15 @@ $('gOk').onclick=function(){
 $('gCopy').onclick=function(){
   copyText($('gText').value);
   toast('📋 订单已复制');
+};
+/* 📋 复制成绩：随时可用，不依赖兑换——否则不兑换的日子台账永远是断的 */
+var btnStats=$('btnStats');
+if(btnStats)btnStats.onclick=function(){
+  markActive();
+  var t=statsText();
+  var ok=copyText(t);
+  if(ok){toast('📋 成绩已复制');}
+  else{prompt('复制下面这段成绩：',t);}
 };
 window.gameDebug={board:function(){return board;},findMatches:findMatches,hasMoves:hasMoves,
   score:function(){return totalScore;},busy:function(){return busy;},maxcombo:function(){return maxcombo;},
