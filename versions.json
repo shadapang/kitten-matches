@@ -1,10 +1,10 @@
 {
-  "v": 7,
+  "v": 8,
   "ledger": "https://shadapang.github.io/kitten-ledger/",
   "files": {
     "game.html": {
       "url": "game.html",
-      "sha256": "4fd64f9e3f9a34db4c1d0f013350a7c6088e31fca85f7178faaa43f391a2b2a1"
+      "sha256": "83abf2748213d46b7433df9b0ea208f9904642b12a96997e6719180c5ef16908"
     },
     "rice-shop.html": {
       "url": "rice-shop.html",
