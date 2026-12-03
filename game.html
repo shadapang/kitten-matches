@@ -833,6 +833,9 @@ $('gList').addEventListener('click',function(e){
 function statsText(){
   var d=new Date();
   var date=''+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+  /* src 自动判来源，不用切换：APK 里注入了 KittenSave 桥，浏览器里没有。
+     她用 APK、你用浏览器，一眼分得清是谁的成绩。 */
+  var src=(window.KittenSave&&KittenSave.get)?'apk':'browser';
   return 'date='+date+
     '\nscore='+totalScore+
     '\nbest='+best+
@@ -841,7 +844,8 @@ function statsText(){
     '\ndudus='+(parseInt(getStore().getItem('noodle-dudus')||'0',10)||0)+
     '\nstamps='+gBalance()+
     '\nts='+Date.now()+
-    '\nkind=kitten-match3';
+    '\nkind=kitten-match3'+
+    '\nsrc='+src;
 }
 /* 订单块：只在兑换时追加，和成绩块用空行隔开 */
 function orderBlock(){
