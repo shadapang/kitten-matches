@@ -79,7 +79,7 @@ body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#fff6e
 <body>
 <div class="col">
   <div class="card">
-    <div class="title"><h1>🐱 小猫消消乐</h1><span>无限流 · 爽玩 <b id="vtag" style="color:#e85d75">v2</b></span></div>
+    <div class="title"><h1>🐱 小猫消消乐</h1><span>无限流 · 爽玩 <b id="vtag" style="color:#e85d75"></b></span></div>
     <div class="stats">
       <div><i>得分</i><b id="score">0</b></div>
       <div><i>最高分</i><b id="best">0</b></div>
@@ -730,6 +730,15 @@ load();
 updateUI();
 newBoard();updateUI();
 reportLedger(true);   // 启动先报一次当前进度（endpoint 未配置时是空操作）
+/* 版本角标：值由壳注入（KittenVer.current），写死会发几版后就一直是错的。
+   桌面浏览器没有这个接口 → 整个角标隐藏，不占地方。 */
+try{
+  var vt=$('vtag');
+  if(vt){
+    if(window.KittenVer&&KittenVer.current){vt.textContent=KittenVer.current();}
+    else{vt.style.display='none';}
+  }
+}catch(e){}
 window.addEventListener('resize',function(){});
 })();
 </script>
