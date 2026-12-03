@@ -128,7 +128,7 @@ body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#fff6e
   </div>
   <div class="board" id="board"><div id="float">+0</div></div>
   <div class="card bottom">
-    <button id="btnHome">🍜</button>
+    <button id="btnHome" title="点一下 +1 面碗">🍜</button>
     <button id="btnAuto">▶️ 自动</button>
     <button id="btnSound" title="声音开关">🔊</button>
     <button id="btnReset">↺ 重置</button>
@@ -754,10 +754,12 @@ function reportLedger(force){
 var btnSound=$('btnSound'),btnReset=$('btnReset'),btnAuto=$('btnAuto');
 btnAuto.onclick=function(){autoOn=!autoOn;btnAuto.classList.toggle('on',autoOn);btnAuto.textContent=autoOn?'⏸ 挂机中':'▶️ 自动';if(actx&&actx.state==='suspended')actx.resume();if(autoOn)autoPlay();};
 btnSound.onclick=function(){soundOn=!soundOn;btnSound.textContent=soundOn?'🔊':'🔇';save();if(soundOn)beep(660,0.12,0.1);};
+/* 🍜 只加面碗，不再跳饭馆（小米饭馆/贪吃蛇已从包里移除）。
+   面碗是兑零食的唯一货币，这个入口必须留着。 */
 var homeBtn=$('btnHome');
 if(homeBtn)homeBtn.onclick=function(){
   try{var st=parseInt(getStore().getItem('noodle-stamps')||'0',10)||0;st++;getStore().setItem('noodle-stamps',String(st));}catch(e){}
-  location.href='rice-shop.html';
+  toast('🍜 +1 面碗 · 现在有 '+gBalance()+' 个');
 };
 btnReset.onclick=function(){if(confirm('确定要重置分数和记录吗？')){try{getStore().removeItem(KEY);}catch(e){}location.reload();}};
 /* 💾 一个键两用：留空=导出备份码，粘贴=恢复。防她清浏览器/清缓存丢积分。 */
