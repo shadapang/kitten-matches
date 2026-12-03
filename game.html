@@ -117,7 +117,7 @@ body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#fff6e
 <body>
 <div class="col">
   <div class="card">
-    <div class="title"><h1>🐱 小猫消消乐</h1><span>无限流 · 爽玩 <b id="vtag" style="color:#e85d75"></b></span></div>
+    <div class="title"><h1>🐱 小猫消消乐</h1><span><b id="ptag" style="color:#8b6f5a;font-size:11px"></b> · 无限流 · 爽玩 <b id="vtag" style="color:#e85d75"></b></span></div>
     <div class="stats">
       <div><i>得分</i><b id="score">0</b></div>
       <div><i>最高分</i><b id="best">0</b></div>
@@ -830,12 +830,41 @@ $('gList').addEventListener('click',function(e){
 /* 成绩块：随时可复制，不依赖兑换。
    九个键固定、固定顺序；date 显式给 YYYY-MM-DD（本地时区），ts 也留着，以 date 为准。
    stamps 语义 = 当前可兑换面碗余额（不是累计获得）。 */
+/* 玩家名：只登记、不验证——就是个标签，没密码没服务器没邮箱。
+   首次打开问一次，存进本地存档；之后标题栏点名字可改。 */
+function getPlayer(){
+  var p='';
+  try{p=getStore().getItem('player')||'';}catch(e){}
+  p=String(p).trim();
+  if(!p){
+    var inp=prompt('你是谁？（只记名字，不用密码）','小猫');
+    p=String(inp==null?'':inp).trim();
+    if(!p)p='小猫';
+    try{getStore().setItem('player',p);}catch(e){}
+  }
+  return p;
+}
+function setPlayer(){
+  var cur=getPlayer();
+  var inp=prompt('改成谁？（只记名字）',cur);
+  if(inp===null)return;
+  var p=String(inp).trim();
+  if(!p)p=cur;
+  try{getStore().setItem('player',p);}catch(e){}
+  var el=$('ptag');if(el)el.textContent=p;
+  toast('🐾 现在是 '+p);
+}
+function renderPlayer(){
+  var el=$('ptag');
+  if(el){try{el.textContent=getPlayer();}catch(e){}}
+}
 function statsText(){
   var d=new Date();
   var date=''+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
   /* src 自动判来源，不用切换：APK 里注入了 KittenSave 桥，浏览器里没有。
      她用 APK、你用浏览器，一眼分得清是谁的成绩。 */
   var src=(window.KittenSave&&KittenSave.get)?'apk':'browser';
+  var who='';try{who=getPlayer();}catch(e){}
   return 'date='+date+
     '\nscore='+totalScore+
     '\nbest='+best+
@@ -845,6 +874,7 @@ function statsText(){
     '\nstamps='+gBalance()+
     '\nts='+Date.now()+
     '\nkind=kitten-match3'+
+    '\nplayer='+who+
     '\nsrc='+src;
 }
 /* 订单块：只在兑换时追加，和成绩块用空行隔开 */
@@ -935,6 +965,10 @@ try{
     else{vt.style.display='none';}
   }
 }catch(e){}
+/* 玩家名：显示 + 点一下改名 */
+try{renderPlayer();}catch(e){}
+var ptagEl=$('ptag');
+if(ptagEl)ptagEl.onclick=function(){markActive();setPlayer();};
 window.addEventListener('resize',function(){});
 })();
 </script>
