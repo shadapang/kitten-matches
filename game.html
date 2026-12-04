@@ -102,6 +102,18 @@ body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#fff6e
 .gsum b{color:#e85d75}
 .gwarn{color:#c0392b;font-size:12px;font-weight:700;margin-bottom:8px;display:none}
 .gbtns{display:flex;gap:8px}
+/* 订单清单区（可截图） */
+.gorder-card{background:#fff;border:2px solid #f5e6d8;border-radius:14px;padding:10px;
+  margin-bottom:10px;font-size:12px;line-height:1.7;color:#5b4636}
+.gorder-card .goc-title{font-size:14px;font-weight:800;color:#e85d75;margin-bottom:6px}
+.gorder-card .goc-row{display:flex;justify-content:space-between;padding:2px 0}
+.gorder-card .goc-row.total{border-top:1px solid #f5e6d8;margin-top:4px;padding-top:6px;font-weight:800;color:#e85d75}
+.gorder-card .goc-meta{margin-top:6px;font-size:11px;color:#a88b74}
+.gorder-card .goc-code{margin-top:6px;font-size:11px;color:#8b6f5a;font-family:monospace;
+  background:#fdf1e2;border-radius:6px;padding:4px 8px;word-break:break-all}
+#gText{font-family:monospace;font-size:11px;color:#5b4636;background:#fdf1e2;
+  border:1px solid #f5e6d8;border-radius:10px;padding:8px;width:100%;
+  min-height:60px;resize:none;box-sizing:border-box;margin-bottom:8px}
 .gbtns button{flex:1;border:none;border-radius:12px;padding:11px 8px;font-size:14px;
   font-weight:800;cursor:pointer}
 #gCancel{background:#f4e3d0;color:#8b6f5a}
@@ -128,7 +140,7 @@ body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#fff6e
   </div>
   <div class="board" id="board"><div id="float">+0</div></div>
   <div class="card bottom">
-    <button id="btnHome" title="点一下 +1 面碗">🍜</button>
+    <button id="btnHome" title="面碗余额 · 消除/连击时自动攒">🍜</button>
     <button id="btnAuto">▶️ 自动</button>
     <button id="btnSound" title="声音开关">🔊</button>
     <button id="btnReset">↺ 重置</button>
@@ -154,12 +166,13 @@ body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#fff6e
         </div>
       </div>
       <div class="gorder" id="gOrder">
-        <textarea id="gText" readonly></textarea>
+        <div class="gorder-card" id="gOrderCard"></div>
+        <textarea id="gText" readonly style="display:none"></textarea>
         <div class="gbtns" style="margin-top:8px">
           <button id="gCopy" style="background:#7dff9b;color:#1c6b34">📋 复制订单</button>
           <button id="gClose" style="background:#f4e3d0;color:#8b6f5a">完成</button>
         </div>
-        <div class="hint">截图或复制这段发给肖哥即可兑换。<br>订单已尝试推送通知（若已配置）。</div>
+        <div class="hint">截图这个清单发给肖哥即可兑换。<br>也可点「复制订单」直接发文本。</div>
       </div>
     </div>
   </div>
@@ -547,12 +560,13 @@ function specialEffect(sp,r,c){
 }
 async function resolve(){
   try{
-    var combo=0;
+    var combo=0,maxComboThisTurn=0,maxLenThisTurn=0,movedThisTurn=true;
     while(true){
       var m=findMatches();
       if(!m.count)break;
       combo++;
       if(combo>maxcombo)maxcombo=combo;
+      if(combo>maxComboThisTurn)maxComboThisTurn=combo;
       // 按消除长度分档计分（3=30 / 4=60 / 5=120 / 6+=200），再乘连击倍率
       var maxLen=0,gained=0;
       var tg=typeGrid();
@@ -565,6 +579,7 @@ async function resolve(){
         for(i=rr+1;i<N&&tg[i][cc]===t;i++)len++;
         gained+=scoreFor(len,combo);
         if(len>maxLen)maxLen=len;
+        if(len>maxLenThisTurn)maxLenThisTurn=len;
         burst(rr,cc,PCOLORS[board[rr][cc].type],combo>=3?5:3,combo>=3);
       }
       totalScore+=gained;popSound(combo);
@@ -623,6 +638,17 @@ async function resolve(){
     }
     if(totalScore>best)best=totalScore;
     if(!hasMoves()){toast('🔀 无路可走，帮你洗了副牌！');await shuffleBoard();}
+    /* 面碗产出：跟玩法挂钩，不再手动加 */
+    var stampGain=0;
+    if(movedThisTurn)stampGain+=1;
+    if(maxComboThisTurn>=3)stampGain+=2;
+    if(maxComboThisTurn>=5)stampGain+=2;
+    if(maxComboThisTurn>=7)stampGain+=2;
+    if(maxLenThisTurn>=5)stampGain+=2;
+    if(stampGain>0){
+      try{var st2=parseInt(getStore().getItem('noodle-stamps')||'0',10)||0;st2+=stampGain;getStore().setItem('noodle-stamps',String(st2));}catch(e){}
+      if(stampGain>=4)toast('🍜 +'+stampGain+' 面碗！');
+    }
     updateUI();save();reportLedger(false);
   }finally{busy=false;}
 }
@@ -754,11 +780,11 @@ function reportLedger(force){
 var btnSound=$('btnSound'),btnReset=$('btnReset'),btnAuto=$('btnAuto');
 btnAuto.onclick=function(){autoOn=!autoOn;btnAuto.classList.toggle('on',autoOn);btnAuto.textContent=autoOn?'⏸ 挂机中':'▶️ 自动';if(actx&&actx.state==='suspended')actx.resume();if(autoOn)autoPlay();};
 btnSound.onclick=function(){soundOn=!soundOn;btnSound.textContent=soundOn?'🔊':'🔇';save();if(soundOn)beep(660,0.12,0.1);};
-/* 🍜 只加面碗（兑零食的唯一货币，此入口必须留着）。附属页面已从包里移除。 */
+/* 🍜 只展示面碗余额（面碗从消除/连击自动攒，不再手动加）。
+   点一下 toast 当前余额，方便她随时看。 */
 var homeBtn=$('btnHome');
 if(homeBtn)homeBtn.onclick=function(){
-  try{var st=parseInt(getStore().getItem('noodle-stamps')||'0',10)||0;st++;getStore().setItem('noodle-stamps',String(st));}catch(e){}
-  toast('🍜 +1 面碗 · 现在有 '+gBalance()+' 个');
+  toast('🍜 '+gBalance()+' 面碗');
 };
 btnReset.onclick=function(){if(confirm('确定要重置分数和记录吗？')){try{getStore().removeItem(KEY);}catch(e){}location.reload();}};
 /* 💾 一个键两用：留空=导出备份码，粘贴=恢复。防她清浏览器/清缓存丢积分。 */
@@ -920,6 +946,24 @@ $('gClose').onclick=function(){$('gifts').classList.remove('show');};
 $('gOk').onclick=function(){
   var t=buildOrder();
   $('gText').value=t;
+  /* 渲染清单列表到 gOrderCard，方便截图 */
+  var card=$('gOrderCard');
+  if(card){
+    var h='<div class="goc-title">🐱 小猫消消乐 · 兑换清单</div>';
+    var cnt=0,cost=0;
+    for(var i=0;i<GIFTS.length;i++){
+      if(!gQty[i])continue;
+      var g=GIFTS[i];
+      h+='<div class="goc-row"><span>'+g.emo+' '+g.name+' ×'+gQty[i]+'</span><span>'+(g.cost*gQty[i])+' 面碗</span></div>';
+      cnt+=gQty[i];cost+=g.cost*gQty[i];
+    }
+    h+='<div class="goc-row total"><span>共 '+cnt+' 件</span><span>'+cost+' 面碗</span></div>';
+    var d=new Date();
+    h+='<div class="goc-meta">日期：'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' · 玩家：'+getPlayer()+' · 余额：'+gBalance()+' 🍜</div>';
+    var num=''+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
+    h+='<div class="goc-code">KITTEN-'+num+'-'+cnt+'-'+cost+'-'+Math.random().toString(36).slice(2,8).toUpperCase()+'</div>';
+    card.innerHTML=h;
+  }
   /* 生成后收起选择区、只留订单——比滚动可靠，订单必然可见 */
   $('gPre').style.display='none';
   $('gOrder').style.display='block';
