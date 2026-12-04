@@ -754,8 +754,7 @@ function reportLedger(force){
 var btnSound=$('btnSound'),btnReset=$('btnReset'),btnAuto=$('btnAuto');
 btnAuto.onclick=function(){autoOn=!autoOn;btnAuto.classList.toggle('on',autoOn);btnAuto.textContent=autoOn?'⏸ 挂机中':'▶️ 自动';if(actx&&actx.state==='suspended')actx.resume();if(autoOn)autoPlay();};
 btnSound.onclick=function(){soundOn=!soundOn;btnSound.textContent=soundOn?'🔊':'🔇';save();if(soundOn)beep(660,0.12,0.1);};
-/* 🍜 只加面碗，不再跳饭馆（小米饭馆/贪吃蛇已从包里移除）。
-   面碗是兑零食的唯一货币，这个入口必须留着。 */
+/* 🍜 只加面碗（兑零食的唯一货币，此入口必须留着）。附属页面已从包里移除。 */
 var homeBtn=$('btnHome');
 if(homeBtn)homeBtn.onclick=function(){
   try{var st=parseInt(getStore().getItem('noodle-stamps')||'0',10)||0;st++;getStore().setItem('noodle-stamps',String(st));}catch(e){}
