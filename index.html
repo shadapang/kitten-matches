@@ -3,26 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta http-equiv="refresh" content="0; url=game.html">
-<link rel="canonical" href="game.html">
-<title>小猫消消乐</title>
+<title>🎮 小游戏 Hub</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,#fff6ea 0%,#ffe9f0 100%);
-  font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#5b4636}
-.box{text-align:center;padding:24px}
-h1{font-size:20px;margin:0 0 8px}
-p{font-size:14px;color:#a88b74;margin:0 0 16px}
-a{display:inline-block;background:#ffd6e0;color:#c2456a;text-decoration:none;
-  font-weight:700;padding:10px 22px;border-radius:12px;font-size:15px}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#fff6ea,#ffe9f0);
+  font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#5b4636;
+  display:flex;align-items:center;justify-content:center}
+.box{width:90%;max-width:420px;padding:24px}
+h1{font-size:22px;margin:0 0 6px}
+p.sub{font-size:13px;color:#a88b74;margin:0 0 18px}
+.card{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;
+  box-shadow:0 2px 8px rgba(91,70,54,.08);display:flex;align-items:center;gap:12px;
+  text-decoration:none;color:inherit}
+.card .icon{font-size:28px;width:40px;text-align:center}
+.card .meta{flex:1}
+.card .name{font-weight:700;font-size:16px}
+.card .ver{font-size:12px;color:#a88b74;margin-top:2px}
+.card .go{color:#c2456a;font-weight:700;font-size:14px}
+a.home{display:inline-block;margin-top:14px;font-size:12px;color:#a88b74;text-decoration:underline}
 </style>
 </head>
 <body>
 <div class="box">
-  <h1>🐱 小猫消消乐</h1>
-  <p>正在打开游戏…</p>
-  <a href="game.html">点这里进游戏</a>
+  <h1>🎮 小游戏 Hub</h1>
+  <p class="sub">点进想玩的。手机长按「添加到主屏幕」可一键启动。</p>
+  <a class="card" href="game.html">
+    <div class="icon">🐱</div>
+    <div class="meta"><div class="name">小猫消消乐</div><div class="ver">v14 · 含 rice-shop / snake</div></div>
+    <div class="go">玩 →</div>
+  </a>
+  <a class="card" href="games/endless-monster/无尽斩.html">
+    <div class="icon">⚔️</div>
+    <div class="meta"><div class="name">无尽斩</div><div class="ver">v1.24 · 双端 · 含技能演示</div></div>
+    <div class="go">玩 →</div>
+  </a>
+  <a class="home" href="https://github.com/shadapang">GitHub · shadapang</a>
 </div>
-<script>location.replace('game.html');</script>
 </body>
 </html>
