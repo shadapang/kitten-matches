@@ -1,5 +1,5 @@
 {
-  "v": 14,
+  "v": 15,
   "ledger": "https://shadapang.github.io/kitten-ledger/",
   "files": {
     "game.html": {
@@ -20,5 +20,29 @@
     "name": "2.1",
     "url": "kitten.apk",
     "sha256": "1663b0abe2b2bb713a91018dec56216228c436db76ef9454dd57e58859b3afaf"
-  }
+  },
+  "games": [
+    {
+      "slug": "kitten-matches",
+      "name": "小猫消消乐",
+      "url": "game.html",
+      "htmls": [
+        "game.html",
+        "rice-shop.html",
+        "snake.html"
+      ],
+      "v": 14
+    },
+    {
+      "slug": "endless-monster",
+      "name": "无尽斩",
+      "url": "games/endless-monster/无尽斩.html",
+      "htmls": [
+        "games/endless-monster/无尽斩.html",
+        "games/endless-monster/无尽斩-mobile.html",
+        "games/endless-monster/技能演示.html"
+      ],
+      "v": 124
+    }
+  ]
 }
