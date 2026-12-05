@@ -38,9 +38,18 @@
       "name": "无尽斩",
       "url": "games/endless-monster/无尽斩.html",
       "htmls": [
-        "games/endless-monster/无尽斩.html",
-        "games/endless-monster/无尽斩-mobile.html",
-        "games/endless-monster/技能演示.html"
+        {
+          "url": "games/endless-monster/无尽斩.html",
+          "sha256": "1d2da8fc84fa1ac4d2733b33bec97951b30316339179bba18f3cc48b1f18b37b"
+        },
+        {
+          "url": "games/endless-monster/无尽斩-mobile.html",
+          "sha256": "0931499551cde207b2627e4ef5dac6dabf3050b578dd6eab611d5e868700e0b4"
+        },
+        {
+          "url": "games/endless-monster/技能演示.html",
+          "sha256": "e82e6cbd6fe86482f9dbb687389db49f597a10ead62424d2f9f5ffef4e0d0a83"
+        }
       ],
       "v": 124
     }
